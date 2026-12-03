@@ -12,6 +12,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
+import com.google.firebase.appcheck.FirebaseAppCheck
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +40,11 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        FirebaseApp.initializeApp(this)
+        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+            DebugAppCheckProviderFactory.getInstance()
+        )
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -87,6 +95,14 @@ class MainActivity : Activity() {
         root.addView(sendButton)
 
         setContentView(root)
+
+        FirebaseAppCheck.getInstance().getAppCheckToken(false)
+            .addOnSuccessListener { token ->
+                chatText.append("\n\nApp Check debug token (copy this):\n${token.token}")
+            }
+            .addOnFailureListener { error ->
+                chatText.append("\n\nApp Check token error: ${error.message}")
+            }
     }
 
     private fun sendMessage() {
