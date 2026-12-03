@@ -1,0 +1,6 @@
+.gradle/
+build/
+**/build/
+gradle-9.5.1/
+gradle-9.5.1-bin.zip
+local.properties
